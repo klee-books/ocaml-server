@@ -58,17 +58,27 @@ export async function initialize(filepath, vfs) {
         do(line) {
             const isMainFile = line === "";
 
-            const source = line === ""
-            ? new TextDecoder().decode(vfs.readFile(mainFile))
-            : line;
+            const source = isMainFile
+                ? new TextDecoder().decode(vfs.readFile(mainFile))
+                : line;
 
-        const output = isMainFile
-            ? window.kleeOcamlEvaluate(source)
-            : window.kleeOcamlEvaluateRepl(source);
+            const filename = isMainFile
+                ? mainFile
+                : "=stdin";
+
+            const evaluation = isMainFile
+                ? window.kleeOcamlEvaluate(filename, source)
+                : window.kleeOcamlEvaluateRepl(filename, source);
 
             return {
-                result: output,
-                errorReport: parseErrors(output, mainFile)
+                result: evaluation.output,
+
+                errorReport: evaluation.errorReport.map(error => ({
+                    ...error,
+                    sourceFile: error.sourceFile === null
+                        ? null
+                        : sourcePath(error.sourceFile)
+                }))
             };
         },
 
@@ -148,52 +158,6 @@ function loadRuntime() {
     });
 
     return runtimeReady;
-}
-
-function parseErrors(output, fallbackFile) {
-    const errors = [];
-
-    const diagnosticPattern =
-        /(?:^|\n)File "([^"]+)", line (\d+), characters (\d+)-(\d+):\s*\n([\s\S]*?)(?=\nFile "|$)/g;
-
-    let match;
-
-    while ((match = diagnosticPattern.exec(output)) !== null) {
-        const message = match[5]
-            .replace(/^\s*Error:\s*/, "")
-            .trim();
-
-        errors.push({
-            errorCode: null,
-            message,
-            explanation: "",
-            sourceFile: sourcePath(match[1]),
-            startLine: Number(match[2]),
-            startPosition: Number(match[3]),
-            endLine: Number(match[2]),
-            endPosition: Number(match[4])
-        });
-    }
-
-    // Some toplevel errors have no source-location header.
-    if (errors.length === 0) {
-        const match = output.match(/(?:^|\n)Error:\s*([\s\S]*)/);
-
-        if (match) {
-            errors.push({
-                errorCode: null,
-                message: match[1].trim(),
-                explanation: "",
-                sourceFile: fallbackFile,
-                startLine: null,
-                startPosition: null,
-                endLine: null,
-                endPosition: null
-            });
-        }
-    }
-
-    return errors;
 }
 
 function sourcePath(path) {
