@@ -90,18 +90,20 @@ let js_error report =
   in
 
   Js.Unsafe.obj (
-    [
-      js_field "errorCode" js_null;
-      js_field "message" (
-        js_string (
-          format_doc report.Location.main.Location.txt
-        )
-      );
-      js_field "explanation" (
-        js_string explanation
-      );
-    ]
-    @ location
+    Array.of_list (
+      [
+        js_field "errorCode" js_null;
+        js_field "message" (
+          js_string (
+            format_doc report.Location.main.Location.txt
+          )
+        );
+        js_field "explanation" (
+          js_string explanation
+        );
+      ]
+      @ location
+    )
   )
 
 let evaluate print_outcome
