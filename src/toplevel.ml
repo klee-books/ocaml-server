@@ -1,6 +1,5 @@
 (* src/toplevel.ml *)
 
-open Js_of_ocaml_compiler
 module Js = Js_of_ocaml.Js
 module Sys_js = Js_of_ocaml.Sys_js
 
@@ -164,7 +163,7 @@ let evaluate print_outcome
               Format.std_formatter ()
         )
         (List.map
-          Ppx.preprocess_phrase
+          Js_of_ocaml_toplevel_common.Ppx.preprocess_phrase
           (!Toploop.parse_use_file lexbuf));
 
       flush_all ()
