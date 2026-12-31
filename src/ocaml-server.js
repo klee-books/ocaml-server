@@ -73,7 +73,7 @@ export async function initialize(filepath, vfs) {
         },
 
         highlight(source) {
-            return this.highlightOCaml(source);
+            return this.highlightOcaml(source);
         }
     };
 
