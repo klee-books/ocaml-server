@@ -46,22 +46,12 @@ export async function initialize(filepath, vfs) {
 
     const mainFile = vfs.normalize(filepath);
 
-    const source =
-        `#use "${escapeOcamlString(mainFile)}";;`;
-
-    const output = window.kleeOcamlEvaluate(source);
-
-    return {
-        initializationResult: {
-            result: output,
-            errorReport: parseErrors(output, mainFile)
-        },
-
+    const service = {
         errorReport: [],
 
         do(line) {
             const source = line === ""
-                ? `#use "${escapeOcamlString(mainFile)}";;`
+                ? new TextDecoder().decode(vfs.readFile(mainFile))
                 : line;
 
             const output = window.kleeOcamlEvaluate(source);
@@ -80,6 +70,10 @@ export async function initialize(filepath, vfs) {
             return source;
         }
     };
+
+    service.initializationResult = service.do("");
+
+    return service;
 }
 
 function mountVfs(vfs) {
@@ -143,14 +137,6 @@ function loadRuntime() {
     });
 
     return runtimeReady;
-}
-
-function escapeOcamlString(value) {
-    return value
-        .replace(/\\/g, "\\\\")
-        .replace(/"/g, '\\"')
-        .replace(/\n/g, "\\n")
-        .replace(/\r/g, "\\r");
 }
 
 function parseErrors(output, fallbackFile) {
