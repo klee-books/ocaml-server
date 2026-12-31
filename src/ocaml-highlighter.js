@@ -161,7 +161,7 @@ function renderLine(line, tokens, bracketStack) {
             ...new Set(
                 scopes
                     .filter(Boolean)
-                    .map(scope => scope.replace(/\./g, "-"))
+                    .map(scope => scope.replace(/\.ocaml$/, "").replace(/\./g, "-"))
             )
         ].join(" ");
 
