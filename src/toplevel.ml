@@ -217,8 +217,18 @@ let evaluate print_outcome
             js_field "message" (js_string message);
             js_field "explanation" (js_string "");
             js_field "sourceFile" (
-              if filename = "=stdin" then js_null
-              else js_string filename
+              let source_file =
+                report.Location.main.Location.loc
+                  .Location.loc_start.Lexing.pos_fname
+              in
+              let source_file =
+                if source_file = "" then !Location.input_name
+                else source_file
+              in
+              if source_file = "" || source_file = "=stdin" then
+                js_null
+              else
+                js_string source_file
             );
             js_field "startLine" js_null;
             js_field "startPosition" js_null;
