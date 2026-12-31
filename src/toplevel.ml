@@ -8,9 +8,7 @@ external mount_klee_device :
   string -> Js.Unsafe.any -> unit
   = "caml_mount_klee_device"
 
-let evaluate
-    (source : Js.js_string Js.t)
-    (print_outcome : bool) =
+let evaluate print_outcome (source : Js.js_string Js.t) =
   let source = Js.to_string source in
 
   let output = Buffer.create 256 in
@@ -22,7 +20,7 @@ let evaluate
 
   let formatter = Format.formatter_of_buffer diagnostics in
 
-  let succeeded =
+  let _succeeded =
     Direct.use ~print_outcome formatter source
   in
 
@@ -47,8 +45,12 @@ let () =
   Direct.initialize ();
 
   Js.Unsafe.set Js.Unsafe.global
-    "kleeOcamlEvaluate"
-    (Js.wrap_callback evaluate);
+  "kleeOcamlEvaluate"
+  (Js.wrap_callback (evaluate false));
+
+  Js.Unsafe.set Js.Unsafe.global
+    "kleeOcamlEvaluateRepl"
+    (Js.wrap_callback (evaluate true));
 
   Js.Unsafe.set Js.Unsafe.global
     "kleeOcamlMountVfs"

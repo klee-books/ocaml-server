@@ -56,11 +56,15 @@ export async function initialize(filepath, vfs) {
         errorReport: [],
 
         do(line) {
+            const isMainFile = line === "";
+
             const source = line === ""
             ? new TextDecoder().decode(vfs.readFile(mainFile))
             : line;
 
-        const output = window.kleeOcamlEvaluate(source);
+        const output = isMainFile
+            ? window.kleeOcamlEvaluate(source)
+            : window.kleeOcamlEvaluateRepl(source);
 
             return {
                 result: output,
@@ -115,6 +119,7 @@ function loadRuntime() {
         script.onload = () => {
             if (
                 typeof window.kleeOcamlEvaluate !== "function" ||
+                typeof window.kleeOcamlEvaluateRepl !== "function" ||
                 typeof window.kleeOcamlMountVfs !== "function"
             ) {
                 reject(
