@@ -8,7 +8,9 @@ external mount_klee_device :
   string -> Js.Unsafe.any -> unit
   = "caml_mount_klee_device"
 
-let evaluate (source : Js.js_string Js.t) =
+let evaluate
+    (source : Js.js_string Js.t)
+    (print_outcome : bool) =
   let source = Js.to_string source in
 
   let output = Buffer.create 256 in
@@ -21,17 +23,15 @@ let evaluate (source : Js.js_string Js.t) =
   let formatter = Format.formatter_of_buffer diagnostics in
 
   let succeeded =
-    Direct.use ~print_outcome:false formatter source
+    Direct.use ~print_outcome formatter source
   in
 
   Format.pp_print_flush formatter ();
   flush stdout;
 
   Js.string (
-    if succeeded then
-      Buffer.contents output
-    else
-      Buffer.contents output ^ Buffer.contents diagnostics
+    Buffer.contents output ^
+    Buffer.contents diagnostics
   )
 
 let mount (path : Js.js_string Js.t) =

@@ -57,10 +57,10 @@ export async function initialize(filepath, vfs) {
 
         do(line) {
             const source = line === ""
-                ? new TextDecoder().decode(vfs.readFile(mainFile))
-                : line;
+            ? new TextDecoder().decode(vfs.readFile(mainFile))
+            : line;
 
-            const output = window.kleeOcamlEvaluate(source);
+        const output = window.kleeOcamlEvaluate(source);
 
             return {
                 result: output,
