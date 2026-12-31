@@ -11,6 +11,11 @@ export async function initialize(filepath, vfs) {
     // Syntax-only operation.
     if (vfs === null) {
         return {
+            initializationResult: {
+                result: "",
+                errorReport: []
+            },
+
             errorReport: [],
 
             do() {
@@ -42,6 +47,11 @@ export async function initialize(filepath, vfs) {
     const mainFile = vfs.normalize(filepath);
 
     return {
+        initializationResult: {
+            result: "",
+            errorReport: []
+        },
+        
         errorReport: [],
 
         do(line) {
