@@ -136,7 +136,6 @@ export function highlight(source) {
             html += parts[i + 1];
         }
     }
-    console.log(html)
     return html;
 }
 
