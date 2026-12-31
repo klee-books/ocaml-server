@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>OCaml Klee VFS Test</title>
+</head>
+<body>
+  <h1>OCaml Klee VFS Test</h1>
+  <p>Open the browser console to interact with the OCaml toplevel.</p>
+
+  <script src="toplevel.js"></script>
+
+  <script type="module">
+    import { VFS } from
+      "https://klee-books.github.io/klee/assets/vfs.js";
+
+    const vfs = new VFS();
+
+    vfs.writeFile(
+      "test.ml",
+      new TextEncoder().encode("let answer = 42;;\n")
+    );
+
+    window.kleeVfs = vfs;
+    window.kleeOcamlMountVfs("/klee");
+  </script>
+</body>
+</html>

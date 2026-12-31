@@ -1,0 +1,81 @@
+name: Deploy OCaml Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up OCaml
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5
+
+      - name: Install dependencies
+        run: |
+          opam install --yes \
+            js_of_ocaml.6.5.0 \
+            js_of_ocaml-toplevel.6.5.0
+
+      - name: Build OCaml toplevel
+        run: |
+          opam exec -- ocamlfind ocamlc \
+            -no-check-prims \
+            -g \
+            -linkall \
+            -package js_of_ocaml \
+            -package js_of_ocaml-toplevel \
+            -package compiler-libs.toplevel \
+            -linkpkg \
+            src/toplevel.ml \
+            -o toplevel.byte
+
+          opam exec -- js_of_ocaml \
+            runtime/fs-klee.js \
+            --toplevel \
+            toplevel.byte \
+            -o toplevel.js
+
+      - name: Prepare deployment
+        run: |
+          mkdir -p dist
+          cp klee-server.js dist/
+          cp -a src dist/
+          cp toplevel.js dist/
+
+          if [ -d toplevel.assets ]; then
+            cp -a toplevel.assets dist/
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

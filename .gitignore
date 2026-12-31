@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Deployment output
+dist/
+
+# OCaml build output
+_build/
+_opam/
+*.byte
+*.cmi
+*.cmo
+*.cmx
+*.cmxa
+*.cma
+*.cmt
+*.cmti
+*.annot
+*.o
+*.a
+*.exe
+
+# OCaml editor files
+.merlin
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editors
+*~
+*.swp
+*.swo
