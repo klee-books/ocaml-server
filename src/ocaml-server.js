@@ -46,12 +46,17 @@ export async function initialize(filepath, vfs) {
 
     const mainFile = vfs.normalize(filepath);
 
+    const source =
+        `#use "${escapeOcamlString(mainFile)}";;`;
+
+    const output = window.kleeOcamlEvaluate(source);
+
     return {
         initializationResult: {
-            result: "",
-            errorReport: []
+            result: output,
+            errorReport: parseErrors(output, mainFile)
         },
-        
+
         errorReport: [],
 
         do(line) {
