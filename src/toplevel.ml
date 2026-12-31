@@ -86,10 +86,11 @@ let js_error report =
 
   let location =
     js_location report.Location.main.Location.loc
+    |> Array.to_list
   in
 
   Js.Unsafe.obj (
-    [|
+    [
       js_field "errorCode" js_null;
       js_field "message" (
         js_string (
@@ -99,7 +100,7 @@ let js_error report =
       js_field "explanation" (
         js_string explanation
       );
-    |]
+    ]
     @ location
   )
 
