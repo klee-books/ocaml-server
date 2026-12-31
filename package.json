@@ -1,0 +1,14 @@
+{
+  "name": "ocaml-server",
+  "private": true,
+  "scripts": {
+    "build:highlighter": "esbuild src/ocaml-highlighter.js --bundle --format=esm --platform=browser --target=es2022 --outfile=ocaml-highlighter.js"
+  },
+  "dependencies": {
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

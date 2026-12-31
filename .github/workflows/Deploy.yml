@@ -27,12 +27,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build OCaml highlighter
+        run: npm run build:highlighter
+
       - name: Set up OCaml
         uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: 5
 
-      - name: Install dependencies
+      - name: Install OCaml dependencies
         run: |
           opam install --yes \
             js_of_ocaml.6.5.0 \
@@ -59,10 +71,27 @@ jobs:
 
       - name: Prepare deployment
         run: |
-          mkdir -p dist
+          mkdir -p dist/third-party
+
           cp klee-server.js dist/
           cp -a src dist/
           cp toplevel.js dist/
+          cp ocaml-highlighter.js dist/
+
+          cp node_modules/vscode-oniguruma/release/onig.wasm \
+            dist/onig.wasm
+
+          cp src/grammars/LICENSE \
+            dist/third-party/ocaml-platform-LICENSE
+
+          cp node_modules/vscode-textmate/LICENSE.md \
+            dist/third-party/vscode-textmate-LICENSE.md
+
+          cp node_modules/vscode-oniguruma/LICENSE.txt \
+            dist/third-party/vscode-oniguruma-LICENSE.txt
+
+          cp node_modules/vscode-oniguruma/NOTICES.txt \
+            dist/third-party/vscode-oniguruma-NOTICES.txt
 
           if [ -d toplevel.assets ]; then
             cp -a toplevel.assets dist/

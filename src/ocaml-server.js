@@ -1,11 +1,17 @@
 // src/ocaml-server.js
 
+import {
+    initializeHighlighter,
+    highlight as highlightOcaml
+} from "../ocaml-highlighter.js";
+
 let runtimeReady = null;
 let mountedVfs = null;
 
 const MOUNT_POINT = "/klee";
 
 export async function initialize(filepath, vfs) {
+    await initializeHighlighter();
     await loadRuntime();
 
     // Syntax-only operation.
@@ -31,7 +37,7 @@ export async function initialize(filepath, vfs) {
             },
 
             highlight(source) {
-                return source;
+                return highlightOcaml(source);
             }
         };
     }
@@ -67,7 +73,7 @@ export async function initialize(filepath, vfs) {
         },
 
         highlight(source) {
-            return source;
+            return this.highlightOCaml(source);
         }
     };
 

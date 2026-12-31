@@ -34,3 +34,10 @@ Thumbs.db
 *~
 *.swp
 *.swo
+
+# Onig
+onig.wasm
+
+## Temporary highlighter file
+
+/ocaml-highlighter.js
