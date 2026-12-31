@@ -30,6 +30,12 @@ let js_null =
 let js_field name value =
   (name, value)
 
+let js_source_file filename =
+  if filename = "" || filename = "=stdin" then
+    js_null
+  else
+    js_string filename
+
 let js_location location =
   if Location.is_none location then
     [|
@@ -45,7 +51,7 @@ let js_location location =
 
     [|
       js_field "sourceFile" (
-        js_string start.Lexing.pos_fname
+        js_source_file start.Lexing.pos_fname
       );
       js_field "startLine" (
         js_number start.Lexing.pos_lnum
@@ -216,20 +222,7 @@ let evaluate print_outcome
             js_field "errorCode" js_null;
             js_field "message" (js_string message);
             js_field "explanation" (js_string "");
-            js_field "sourceFile" (
-              let source_file =
-                report.Location.main.Location.loc
-                  .Location.loc_start.Lexing.pos_fname
-              in
-              let source_file =
-                if source_file = "" then !Location.input_name
-                else source_file
-              in
-              if source_file = "" || source_file = "=stdin" then
-                js_null
-              else
-                js_string source_file
-            );
+            js_field "sourceFile" js_null;
             js_field "startLine" js_null;
             js_field "startPosition" js_null;
             js_field "endLine" js_null;
