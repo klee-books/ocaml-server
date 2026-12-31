@@ -162,7 +162,6 @@ function renderLine(line, tokens, bracketStack) {
                 scopes
                     .filter(scope => !scope.startsWith("source."))
                     .map(scope =>
-                        "highlight-" +
                         scope.replace(/\.ocaml$/, "").replace(/\./g, "-")
                     )
             )
