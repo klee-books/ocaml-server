@@ -160,8 +160,11 @@ function renderLine(line, tokens, bracketStack) {
         const classes = [
             ...new Set(
                 scopes
-                    .filter(Boolean)
-                    .map(scope => scope.replace(/\.ocaml$/, "").replace(/\./g, "-"))
+                    .filter(scope => scope !== "source")
+                    .map(scope =>
+                        "highlight-" +
+                        scope.replace(/\.ocaml$/, "").replace(/\./g, "-")
+                    )
             )
         ].join(" ");
 
